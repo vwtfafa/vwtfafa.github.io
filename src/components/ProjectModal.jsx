@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useLanguage } from "../context/LanguageContext"
 
 export default function ProjectModal({
@@ -10,18 +10,63 @@ export default function ProjectModal({
   const { t, lang } = useLanguage()
   const [copiedCmd, setCopiedCmd] = useState(null)
   const [linkCopied, setLinkCopied] = useState(false)
+  const modalRef = useRef(null)
+  const previousFocus = useRef(null)
 
   useEffect(() => {
     if (!project) return
-    const previous = document.body.style.overflow
+
+    const modal = modalRef.current
+    previousFocus.current = document.activeElement
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose()
+
+    const getFocusable = () =>
+      modal
+        ? Array.from(
+            modal.querySelectorAll(
+              'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
+            ),
+          ).filter((el) => el.offsetParent !== null)
+        : []
+
+    const focusFirst = () => {
+      const items = getFocusable()
+      ;(items[0] ?? modal)?.focus()
     }
+    const raf = requestAnimationFrame(focusFirst)
+
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        onClose()
+        return
+      }
+      if (e.key !== "Tab") return
+
+      const items = getFocusable()
+      if (items.length === 0) {
+        e.preventDefault()
+        modal?.focus()
+        return
+      }
+
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
     window.addEventListener("keydown", onKey)
     return () => {
-      document.body.style.overflow = previous
+      cancelAnimationFrame(raf)
+      document.body.style.overflow = previousOverflow
       window.removeEventListener("keydown", onKey)
+      previousFocus.current?.focus?.()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project?.id])
@@ -69,10 +114,12 @@ export default function ProjectModal({
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div
+        ref={modalRef}
         className="modal"
         role="dialog"
         aria-modal="true"
         aria-label={name}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
         <button className="modal-close" onClick={onClose} aria-label="Close">

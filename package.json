@@ -1,7 +1,15 @@
 {
-  "name": "meinewebsite",
+  "name": "vwtfafa-portfolio",
   "private": true,
   "version": "0.0.0",
+  "description": "Portfolio of vwtfafa – Minecraft developer of plugins, modpacks and tools.",
+  "homepage": "https://vwtfafa.github.io/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vwtfafa/vwtfafa.github.io.git"
+  },
+  "author": "vwtfafa",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"

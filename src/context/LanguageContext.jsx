@@ -5,15 +5,26 @@ const LanguageContext = createContext(null)
 
 function getInitialLang() {
   if (typeof window === "undefined") return "en"
-  const stored = localStorage.getItem("lang")
-  return stored === "de" ? "de" : "en"
+  try {
+    const stored = localStorage.getItem("lang")
+    if (stored === "de" || stored === "en") return stored
+  } catch {
+    /* storage unavailable */
+  }
+  return (navigator.language || "en").toLowerCase().startsWith("de")
+    ? "de"
+    : "en"
 }
 
 export function LanguageProvider({ children }) {
   const [lang, setLang] = useState(getInitialLang)
 
   useEffect(() => {
-    localStorage.setItem("lang", lang)
+    try {
+      localStorage.setItem("lang", lang)
+    } catch {
+      /* storage unavailable */
+    }
     document.documentElement.lang = lang
   }, [lang])
 

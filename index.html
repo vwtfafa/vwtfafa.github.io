@@ -7,22 +7,38 @@
         var s = localStorage.getItem("lang");
         var l = s === "de" || s === "en" ? s : (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
         document.documentElement.lang = l;
+
+        var t = localStorage.getItem("theme");
+        var d = t === "light" || t === "dark" ? t : window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        document.documentElement.dataset.theme = d;
       } catch (e) {}
     </script>
-    <link
-      rel="icon"
-      href="https://mc-heads.net/avatar/vwtfafa/64"
-      type="image/png"
-    />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#0b0f0c" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/fonts/inter-var.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/silkscreen-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
       content="vwtfafa – Minecraft Developer. Plugins, Modpacks & Tools."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="de_DE" />
     <meta
       property="og:title"
       content="vwtfafa – Minecraft Developer"
@@ -33,9 +49,12 @@
     />
     <meta
       property="og:image"
-      content="https://cdn.modrinth.com/data/TY8YWKww/0c6fa24f860f24abfba54bd467d1896126ef6011_96.webp"
+      content="https://vwtfafa.github.io/social-preview.png"
     />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="vwtfafa – Minecraft Developer" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="vwtfafa – Minecraft Developer" />
     <meta
       name="twitter:description"
@@ -43,14 +62,13 @@
     />
     <meta
       name="twitter:image"
-      content="https://mc-heads.net/avatar/vwtfafa/256"
+      content="https://vwtfafa.github.io/social-preview.png"
     />
     <title>vwtfafa – Minecraft Developer</title>
     <link rel="canonical" href="https://vwtfafa.github.io/" />
     <meta property="og:url" content="https://vwtfafa.github.io/" />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="vwtfafa" />
-    <meta name="theme-color" content="#0b0f0c" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",

@@ -173,7 +173,7 @@ export const translations = {
         message: "Deine Nachricht…",
         send: "Via GitHub senden",
         subject: "Kontakt über Website",
-        sent: "✓ Öffnet GitHub Issues mit deiner Nachricht – danke!",
+        sent: "✓ GitHub-Issue im neuen Tab geöffnet – bitte dort absenden.",
       },
     },
     showcase: {
@@ -431,7 +431,7 @@ export const translations = {
         message: "Your message…",
         send: "Send via GitHub",
         subject: "Contact via website",
-        sent: "✓ Opening GitHub Issues with your message – thanks!",
+        sent: "✓ GitHub issue opened in a new tab – please submit it there.",
       },
     },
     showcase: {

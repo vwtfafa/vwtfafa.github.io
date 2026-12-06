@@ -2,7 +2,12 @@ import React from "react"
 import { useEffect, useMemo, useState } from "react"
 import { useLanguage } from "../context/LanguageContext"
 import { projects } from "../data/projects"
-import { useModrinth, formatDownloads, timeAgo } from "../hooks/useModrinth"
+import {
+  useModrinth,
+  formatDownloads,
+  timeAgo,
+  parseFallbackDownloads,
+} from "../hooks/useModrinth"
 import { useGithub } from "../hooks/useGithub"
 import Reveal from "./Reveal"
 import ProjectModal from "./ProjectModal"
@@ -11,15 +16,6 @@ function repoSlug(githubUrl) {
   return githubUrl
     .replace("https://github.com/", "")
     .replace(/\/$/, "")
-}
-
-function parseFallbackDownloads(value) {
-  if (value == null) return 0
-  const match = String(value).trim().match(/^([\d.,]+)\s*K?$/i)
-  if (!match) return 0
-  const num = parseFloat(match[1].replace(",", "."))
-  if (Number.isNaN(num)) return 0
-  return String(value).toUpperCase().includes("K") ? Math.round(num * 1000) : Math.round(num)
 }
 
 function updatedTimestamp(project, live, ghStats) {
@@ -85,15 +81,6 @@ export const ProjectCard = React.memo(function ProjectCard({ project, index, mod
         className={`project-card${project.discontinued ? " discontinued" : ""}`}
         id={`projekt-${project.id}`}
         onClick={onSelect}
-        role="button"
-        tabIndex={0}
-        aria-label={t(`projects.items.${project.id}.name`)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault()
-            onSelect?.()
-          }
-        }}
       >
         {project.discontinued && (
           <span className="discontinued-badge">
@@ -116,7 +103,17 @@ export const ProjectCard = React.memo(function ProjectCard({ project, index, mod
           )}
           <div>
             <h3 className="project-name">
-              {t(`projects.items.${project.id}.name`)}
+              <button
+                type="button"
+                className="project-name-btn"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onSelect?.()
+                }}
+                aria-haspopup="dialog"
+              >
+                {t(`projects.items.${project.id}.name`)}
+              </button>
             </h3>
             {downloads && (
               <span className="project-downloads">⬇ {downloads}</span>
@@ -218,14 +215,18 @@ export default function Projects() {
   const [selectedId, setSelectedId] = useState(getHashProjectId)
 
   useEffect(() => {
-    const onHashChange = () => setSelectedId(getHashProjectId())
-    window.addEventListener("hashchange", onHashChange)
-    return () => window.removeEventListener("hashchange", onHashChange)
+    const onLocationChange = () => setSelectedId(getHashProjectId())
+    window.addEventListener("hashchange", onLocationChange)
+    window.addEventListener("popstate", onLocationChange)
+    return () => {
+      window.removeEventListener("hashchange", onLocationChange)
+      window.removeEventListener("popstate", onLocationChange)
+    }
   }, [])
 
   const selectProject = (project) => {
     setSelectedId(project.id)
-    window.history.replaceState(null, "", `#projekt/${project.id}`)
+    window.history.pushState(null, "", `#projekt/${project.id}`)
   }
 
   const closeModal = () => {

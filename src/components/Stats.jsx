@@ -1,6 +1,20 @@
 import { useLanguage } from "../context/LanguageContext"
-import { useModrinth, formatDownloads } from "../hooks/useModrinth"
+import { projects } from "../data/projects"
+import {
+  useModrinth,
+  formatDownloads,
+  parseFallbackDownloads,
+} from "../hooks/useModrinth"
 import { useBStats } from "../hooks/useBStats"
+
+const START_YEAR = 2023
+
+const fallbackDownloads = projects.reduce(
+  (sum, project) => sum + parseFallbackDownloads(project.downloads),
+  0,
+)
+
+const yearsActive = Math.max(1, new Date().getFullYear() - START_YEAR)
 
 export default function Stats() {
   const { t } = useLanguage()
@@ -8,28 +22,25 @@ export default function Stats() {
   const bstats = useBStats()
 
   const totalServers = bstats
-    ? Object.values(bstats).reduce(
-        (sum, s) => sum + (s?.servers ?? 0),
-        0,
-      )
+    ? Object.values(bstats).reduce((sum, s) => sum + (s?.servers ?? 0), 0)
     : null
 
   const stats = [
     {
-      value: modrinth ? `${Object.keys(modrinth.map).length}` : "5+",
+      value: modrinth ? `${Object.keys(modrinth.map).length}` : `${projects.length}`,
       label: t("stats.projects"),
     },
     {
       value: modrinth
         ? `${formatDownloads(modrinth.totalDownloads)}+`
-        : "13.9K+",
+        : `${formatDownloads(fallbackDownloads)}+`,
       label: t("stats.downloads"),
     },
     {
       value: totalServers !== null ? `${totalServers}` : "…",
       label: t("stats.servers"),
     },
-    { value: "3", label: t("stats.years") },
+    { value: String(yearsActive), label: t("stats.years") },
   ]
 
   return (

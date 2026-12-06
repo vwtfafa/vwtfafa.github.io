@@ -36,7 +36,14 @@ export default function Contact() {
     const body = encodeURIComponent(
       `Name: ${form.name}\nKontakt: ${form.email}\n\n${form.message}`,
     )
-    window.open(`${CONTACT_REPO}?title=${title}&body=${body}`, "_blank", "noopener,noreferrer")
+    const url = `${CONTACT_REPO}?title=${title}&body=${body}`
+    const link = document.createElement("a")
+    link.href = url
+    link.target = "_blank"
+    link.rel = "noopener noreferrer"
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
     setSent(true)
     setTimeout(() => setSent(false), 4000)
   }
@@ -49,16 +56,28 @@ export default function Contact() {
       <p className="section-subtitle">{t("contact.subtitle")}</p>
       <form className="contact-form" onSubmit={handleSubmit}>
         <div className="contact-form-row">
+          <label className="sr-only" htmlFor="contact-name">
+            {t("contact.form.name")}
+          </label>
           <input
+            id="contact-name"
             type="text"
+            name="name"
+            autoComplete="name"
             className="contact-input"
             placeholder={t("contact.form.name")}
             value={form.name}
             onChange={update("name")}
             required
           />
+          <label className="sr-only" htmlFor="contact-email">
+            {t("contact.form.email")}
+          </label>
           <input
+            id="contact-email"
             type="email"
+            name="email"
+            autoComplete="email"
             className="contact-input"
             placeholder={t("contact.form.email")}
             value={form.email}
@@ -66,7 +85,12 @@ export default function Contact() {
             required
           />
         </div>
+        <label className="sr-only" htmlFor="contact-message">
+          {t("contact.form.message")}
+        </label>
         <textarea
+          id="contact-message"
+          name="message"
           className="contact-textarea"
           placeholder={t("contact.form.message")}
           rows="5"
@@ -77,7 +101,11 @@ export default function Contact() {
         <button className="refresh-btn contact-submit" type="submit">
           {t("contact.form.send")}
         </button>
-        {sent && <p className="contact-form-note">{t("contact.form.sent")}</p>}
+        {sent && (
+          <p className="contact-form-note" role="status" aria-live="polite">
+            {t("contact.form.sent")}
+          </p>
+        )}
       </form>
       <div className="contact-cards">
         <button

@@ -4,8 +4,12 @@ const ThemeContext = createContext(null)
 
 function getInitialTheme() {
   if (typeof window === "undefined") return "dark"
-  const stored = localStorage.getItem("theme")
-  if (stored === "light" || stored === "dark") return stored
+  try {
+    const stored = localStorage.getItem("theme")
+    if (stored === "light" || stored === "dark") return stored
+  } catch {
+    /* storage unavailable */
+  }
   return window.matchMedia?.("(prefers-color-scheme: light)").matches
     ? "light"
     : "dark"
@@ -16,7 +20,15 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    localStorage.setItem("theme", theme)
+    try {
+      localStorage.setItem("theme", theme)
+    } catch {
+      /* storage unavailable */
+    }
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) {
+      meta.setAttribute("content", theme === "dark" ? "#0b0f0c" : "#f2f5f0")
+    }
   }, [theme])
 
   const toggleTheme = () =>
